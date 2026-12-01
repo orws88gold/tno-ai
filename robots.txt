@@ -1,3 +1,22 @@
+# Default for any crawler not named below
 User-agent: *
+Content-Signal: search=yes, ai-input=yes
 Allow: /
+
+# Search engines and AI search crawlers
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: OAI-SearchBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+Content-Signal: search=yes, ai-input=yes
+Allow: /
+
+# User-triggered fetchers
+User-agent: ChatGPT-User
+User-agent: Claude-User
+User-agent: Perplexity-User
+Content-Signal: search=yes, ai-input=yes
+Allow: /
+
 Sitemap: https://tno-ai.com/sitemap.xml
