@@ -33,3 +33,4 @@ T&O - Automation & AI Solutions - AI consulting, scoping and implementation guid
 - [איך יודעים שהאוטומציה באמת עבדה? מודדים לפני ואחרי](https://tno-ai.com/blog/measure-automation-results-baseline/)
 - [אינטגרציה בין מערכות: איך תוכנות בעסק מדברות זו עם זו](https://tno-ai.com/blog/system-integration-business-basics/)
 - [פנייה חדשה מהאתר: מי עונה לה ובתוך כמה זמן](https://tno-ai.com/blog/new-lead-response-ownership/)
+- [חשבוניות ישראל: איך מונעים עיכוב במספר ההקצאה](https://tno-ai.com/blog/invoice-allocation-workflow/): מי מטפל במספרי ההקצאה, מתי הבקשה עוברת לבד, ומה עושים כשהתשובה מתעכבת או חסרים פרטים.
