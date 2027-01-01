@@ -22,6 +22,9 @@
 .f-legal{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;margin-top:18px;font-size:14px}
 .f-legal a{color:inherit;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px;opacity:.9}
 .f-legal a:hover{opacity:1}
+.skip-link{position:absolute;inset-inline-start:16px;top:-60px;z-index:100000;background:#111;color:#fff;padding:10px 18px;border-radius:0 0 12px 12px;font-weight:700;transition:top .2s}.skip-link:focus{top:0}
+@media (max-width:400px){.wrap{padding:0 16px}section{padding:56px 0}.hero{padding:36px 0 52px}h1{font-size:34px!important;line-height:1.15}.hero .sub{font-size:17.5px}.consent{font-size:14px}.btn{min-height:52px}.sticky-cta{padding-inline:12px}.sticky-cta .btn{width:100%;white-space:normal;text-align:center;line-height:1.3}}
+html,body{overflow-x:hidden}
 </style>
 <style>
   :root{
@@ -547,6 +550,7 @@
 </style>
 </head>
 <body>
+<a class="skip-link" href="#start">דילוג לטופס הדמו</a>
 
 <!-- ================= NAV ================= -->
 <nav class="nav" id="nav" aria-label="ניווט ראשי">
@@ -891,8 +895,16 @@
 
         <label class="consent">
           <input id="consent" type="checkbox" required />
-          <span>התשובות והקבצים שאצרף נשלחים לאור גולדברג, בוואטסאפ או מהטופס, כדי להכין את הדמו ולחזור אליי, ונשמרים אצלנו לצורך זה בלבד עד 90 יום. פרטים, כולל שמירה ומחיקה של קבצים, ב<a href="/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a>.</span>
+          <span>התשובות והקבצים שאצרף, כולל התפריט, נשלחים לאור גולדברג, בוואטסאפ או מהטופס, כדי להכין דמו מותאם לעסק שלי ולחזור אליי, ונשמרים לצורך זה בלבד עד 90 יום. ידוע לי שהדמו הוא הדגמה, בלי הזמנה אמיתית, ושהשיחה מוקלטת. פרטים ב<a href="/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a> וב<a href="/terms.html" target="_blank" rel="noopener">תקנון</a>.</span>
         </label>
+        <p style="font-weight:700;margin:10px 0 6px">הסכמות נוספות, לבחירתכם. אינן תנאי לקבלת הדמו:</p>
+        <label class="consent"><input id="consentStorage" type="checkbox" /><span>שמירת פרטי העסק והתפריט שלי לצורך הדמו והמשך טיפול בפנייה.</span></label>
+        <label class="consent"><input id="consentImprove" type="checkbox" /><span>שימוש בתשובות, בתפריט ובשיחות הדמו לשיפור השירות, בדיקת איכות וניתוח.</span></label>
+        <label class="consent"><input id="consentWhatsApp" type="checkbox" /><span>קבלת הצעות, מבצעים ועדכונים על גולדי בוואטסאפ. אפשר להסיר בכל הודעה.</span></label>
+        <label class="consent"><input id="consentEmail" type="checkbox" /><span>קבלת הצעות, מבצעים ועדכונים על גולדי בדוא"ל. אפשר להסיר בכל הודעה.</span></label>
+        <label class="consent"><input id="consentRemarketing" type="checkbox" /><span>פרסום מותאם ורימרקטינג בפלטפורמות פרסום, בכפוף גם להסכמת העוגיות.</span></label>
+        <label class="consent"><input id="consentSharing" type="checkbox" /><span>שיתוף המידע עם ספקי שירות ושותפים לצורך הפעלת גולדי ושיווקה כחוק, כמפורט במדיניות הפרטיות.</span></label>
+        <p style="font-size:13.5px;color:#5a6470;margin:2px 0 12px">ניתן לבטל כל הסכמה בכל עת, דרך הסרה בהודעה או בפנייה אלינו. ביטול יחול מכאן ואילך.</p>
         <button class="btn btn-gold" type="submit"><span id="submitLabel">שליחת התשובות בוואטסאפ</span>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.04 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.82 9.82 0 1 1 8.38 4.63m8.4-18.3A11.8 11.8 0 0 0 12.04.2C5.5.2.16 5.54.16 12.08c0 2.1.55 4.14 1.59 5.95L.06 24l6.1-1.6a11.9 11.9 0 0 0 5.87 1.5h.01c6.54 0 11.87-5.34 11.87-11.88 0-3.17-1.24-6.16-3.47-8.4"/></svg>
         </button>
@@ -917,6 +929,7 @@
       <a href="/privacy.html">מדיניות פרטיות</a>
       <a href="/terms.html">תקנון</a>
       <a href="/accessibility.html">הצהרת נגישות</a>
+      <button type="button" onclick="window.ogCookieSettings&&window.ogCookieSettings()" style="background:none;border:none;border-bottom:1px solid currentColor;color:inherit;font:inherit;cursor:pointer;padding:0 0 1px;opacity:.9">הגדרות עוגיות</button>
       <a href="https://tno-ai.com/">לאתר T&amp;O</a>
     </nav>
   </div>
@@ -1128,8 +1141,13 @@
       if (hp && hp.value){ return; }
     }
     var answers = fields.map(function(f){ return f.value.trim(); });
+    var consentIds = ["consentStorage","consentImprove","consentWhatsApp","consentEmail","consentRemarketing","consentSharing"];
+    var consentLabels = ["שמירת פרטי עסק ותפריט","שיפור שירות וניתוח","דיוור וואטסאפ","דיוור דוא\"ל","רימרקטינג ופרסום מותאם","שיתוף עם ספקים ושותפים כחוק"];
+    var consents = consentIds.map(function(id){ var el=document.getElementById(id); return !!(el && el.checked); });
     var text = "היי, אלה התשובות שלי ל־5 השאלות לפני הדמו של גולדי:\n" +
-      labels.map(function(l, i){ return l + ": " + answers[i]; }).join("\n");
+      labels.map(function(l, i){ return l + ": " + answers[i]; }).join("\n") +
+      "\nהסכמות: " + consentLabels.map(function(l,i){ return l + "=" + (consents[i] ? "כן" : "לא"); }).join(", ") +
+      "\nאצרף כאן את התפריט של העסק.";
     if (!uploadEnabled){
       msg.textContent = "וואטסאפ נפתח עם התשובות. לחצו שם על שליחה כדי להשלים, ונבנה את הדמו לעסק שלכם.";
       msg.style.color = "var(--green)";
@@ -1147,6 +1165,9 @@
     fd.append("q5_destination", answers[4]);
     fd.append("consent", "yes");
     fd.append("consent_at", new Date().toISOString());
+    consentIds.forEach(function(id,i){ fd.append(id, consents[i] ? "yes" : "no"); });
+    fd.append("consents_at", new Date().toISOString());
+    fd.append("consent_text_version", "2027-01-01");
     fd.append("page_url", location.href);
     picked.forEach(function(f){ fd.append("files", f, f.name); });
 
@@ -1219,22 +1240,30 @@
   (function(){
       var GA_ID='G-61V12NPHM5', CF_TOKEN='bc75c2c2d7174945bea99a46462299c2', ACCENT='#F5A524';
       var KEY='og-analytics-consent';
+      
+      var OG_TRACKING={googleAdsId:'',metaPixelId:'',tiktokPixelId:''};
+      function loadTracking(){
+        if(OG_TRACKING.googleAdsId && window.gtag){ gtag('config',OG_TRACKING.googleAdsId); }
+        if(OG_TRACKING.metaPixelId && !window.fbq){ !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init',OG_TRACKING.metaPixelId); fbq('track','PageView'); }
+        if(OG_TRACKING.tiktokPixelId && !window.ttq){ !function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=i;ttq._t=ttq._t||{};ttq._t[e]=+new Date;ttq._o=ttq._o||{};ttq._o[e]=n||{};var o=d.createElement("script");o.type="text/javascript";o.async=!0;o.src=i+"?sdkid="+e+"&lib="+t;var a=d.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};ttq.load(OG_TRACKING.tiktokPixelId);ttq.page();}(window,document,'ttq'); }
+      }
       function loadCF(){ if(document.getElementById('cf-beacon'))return; var s=document.createElement('script'); s.id='cf-beacon'; s.type='module'; s.src='https://static.cloudflareinsights.com/beacon.min.js'; s.setAttribute('data-cf-beacon', JSON.stringify({token:CF_TOKEN})); document.body.appendChild(s); }
       function loadGA(){ if(document.getElementById('ga-tag'))return; var s=document.createElement('script'); s.id='ga-tag'; s.async=true; s.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID; document.head.appendChild(s); window.dataLayer=window.dataLayer||[]; window.gtag=function(){dataLayer.push(arguments);}; gtag('js',new Date()); gtag('config',GA_ID,{anonymize_ip:true});
                              document.addEventListener('click',function(e){ var a=e.target&&e.target.closest?e.target.closest('a'):null; if(!a||!a.href)return; var t=null; if(a.href.indexOf('wa.me')>-1||a.href.indexOf('whatsapp')>-1)t='whatsapp'; else if(a.href.indexOf('tel:')===0)t='phone'; else if(a.href.indexOf('mailto:')===0)t='email'; if(t&&window.gtag)gtag('event','contact_click',{channel:t,page_location:location.href}); });
                        }
       function banner(){ if(document.getElementById('og-consent'))return; var d=document.createElement('div'); d.id='og-consent'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','הסכמה לשימוש בעוגיות');
                              d.style.cssText='position:fixed;inset-inline:0;bottom:0;z-index:99999;background:#101418;color:#f1f3f5;padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;font:14px/1.6 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;direction:rtl;box-shadow:0 -6px 24px rgba(0,0,0,.35)';
-                             d.innerHTML='<span style="max-width:620px">אנחנו משתמשים בעוגיות מדידה של Google Analytics כדי להבין איך משתמשים באתר, ובמדידה סטטיסטית נוספת ללא עוגיות (Cloudflare). אפשר לאשר או לדחות. הגלישה זמינה בכל מקרה. <a href="/privacy.html" style="color:inherit;text-decoration:underline">מדיניות פרטיות</a></span>';
+                             d.innerHTML='<span style="max-width:620px">אנחנו משתמשים בעוגיות ותגיות מדידה ופרסום של Google, Meta ו-TikTok ושירותים מקובלים נוספים, ובמדידה סטטיסטית ללא עוגיות (Cloudflare), כדי להבין איך משתמשים באתר ולהציג פרסום מותאם. התגיות נטענות רק אחרי אישור. אפשר לאשר או לדחות באותה קלות, ולשנות בחירה בכל עת. הגלישה והטופס זמינים בכל מקרה. <a href="/privacy.html" style="color:inherit;text-decoration:underline">מדיניות פרטיות</a></span>';
                              var mk=function(txt,primary){ var b=document.createElement('button'); b.type='button'; b.textContent=txt; b.style.cssText='border-radius:999px;padding:8px 22px;font:600 14px system-ui,sans-serif;cursor:pointer;border:1px solid '+(primary?ACCENT:'#5a6470')+';background:'+(primary?ACCENT:'transparent')+';color:'+(primary?'#101418':'#f1f3f5'); return b; };
                              var ok=mk('אישור',true), no=mk('דחייה',false);
-                             ok.onclick=function(){ try{localStorage.setItem(KEY,'granted')}catch(e){} d.remove(); loadGA(); };
+                             ok.onclick=function(){ try{localStorage.setItem(KEY,'granted')}catch(e){} d.remove(); loadGA(); loadTracking(); };
                              no.onclick=function(){ try{localStorage.setItem(KEY,'denied')}catch(e){} d.remove(); };
                              d.appendChild(ok); d.appendChild(no); document.body.appendChild(d);
                        }
+      window.ogCookieSettings=function(){banner();};
       loadCF();
       var c=null; try{c=localStorage.getItem(KEY)}catch(e){}
-      if(c==='granted'){ loadGA(); }
+      if(c==='granted'){ loadGA(); loadTracking(); }
       else if(c!=='denied'){ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',banner);} else {banner();} }
   })();
 </script>
