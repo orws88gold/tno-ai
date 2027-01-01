@@ -37,19 +37,23 @@ Anything that is not 2xx, or a JSON body with `ok: false`, makes the page show t
 1. **Transport.** HTTPS only. CORS: allow `POST` with `Content-Type: multipart/form-data` from `https://tno-ai.com` and `https://www.tno-ai.com`; answer `OPTIONS` preflight.
 2. **Size.** Reject bodies over 40 MB before buffering them (nginx `client_max_body_size 40m` plus a server-side check). Answer `413`.
 3. **Validation.** Check extension *and* magic bytes. Accept `image/jpeg`, `image/png`, `image/webp`, `image/heic`, `image/heif`, `application/pdf`, Word (`doc`, `docx`), Excel (`xls`, `xlsx`), `text/csv`, `text/plain`. Reject everything else, including archives, HTML, SVG and executables. Reject a request whose `hp_note` field is non-empty (the page has a hidden honeypot).
-4. **Rate limit.** 5 submissions per IP per hour, 20 per day. Answer `429` with a Hebrew message.
+4. **Rate limit (mandatory).** 5 submissions per IP per hour, 20 per day. Answer `429` with a Hebrew message. This is not optional: the endpoint is public and unauthenticated, so the rate limit is part of the size protection, not a nicety.
 5. **Storage.** One directory per lead: `/srv/goldi-leads/<lead_id>/` mode 0700, files written with random names (`<n>-<sha256 first 12>.<ext>`) and mode 0600. The directory must be outside every webroot, with no public URL, no directory listing and no static file server pointing at it. Never store the upload under a path derived from the visitor's filename.
-6. **Lead record.** `lead.json` in the same directory: `lead_id`, `received_at` (UTC), the five answers, `consent`, `consent_at`, `page_url`, `user_agent`, client IP, and a file list with original name, stored name, byte size and SHA-256.
-7. **Notification.** Send Or a WhatsApp message through the existing bridge to `972545696422` (or email to `orws88@gmail.com` if the bridge is down) with the answers, the file names, sizes and the `lead_id`. No file contents, no links that work without auth. Notification failure must not fail the submission.
-8. **Retention.** A daily cron deletes lead directories older than 90 days, and any lead on request. Nothing outside that rule may keep copies longer; if the directory is included in backups, the same 90-day limit applies to them.
-9. **Logging.** Log `lead_id`, sizes and status only. No filenames, no answers, no file contents in logs.
-10. **Ordering.** Write and fsync the files and `lead.json` first, then answer 200, then notify.
+6. **Hard storage quota.** The upload directory has a fixed quota (start at 5 GB) that the service tracks on every write. If accepting a request would pass the quota, refuse it with `507` and a Hebrew message ("אין מקום כרגע, אפשר לשלוח בוואטסאפ"), delete nothing automatically and never fall back to writing anyway. Refusing a lead is the correct failure here; filling the disk is not. Send Or one WhatsApp alert when usage passes 80% and again at 95%, and expose current usage so it can be checked without a shell. The quota is a hard stop independent of the 90-day job below: retention cleans up over time, the quota is what keeps a burst from filling the disk today.
+7. **Separate filesystem.** Uploads must live on a filesystem or mounted volume that holds nothing else, and in particular not the Goldie order records and not the service or database files. If the server currently has a single filesystem, mount a separate volume for uploads before the endpoint is switched on; running uploads on the same filesystem as the order records is not acceptable. The quota in item 6 is set against that volume's real size, not the root disk's free space.
+8. **Lead record.** `lead.json` in the same directory: `lead_id`, `received_at` (UTC), the five answers, `consent`, `consent_at`, `page_url`, `user_agent`, client IP, and a file list with original name, stored name, byte size and SHA-256.
+9. **Notification.** Send Or a WhatsApp message through the existing bridge to `972545696422` (or email to `orws88@gmail.com` if the bridge is down) with the answers, the file names, sizes and the `lead_id`. No file contents, no links that work without auth. Notification failure must not fail the submission.
+10. **Retention, implemented.** The 90-day deletion must be a real scheduled job on the server, a cron entry or systemd timer that runs at least daily and deletes lead directories older than 90 days, and any lead on request. It logs one line per run (leads deleted, bytes freed) and its last successful run is checkable, so a silently dead timer is visible. The privacy-policy sentence alone is not the implementation: without the scheduled job the text is a promise the system does not keep. Nothing outside that rule may keep copies longer; if the directory is included in backups, the same 90-day limit applies to them.
+11. **Logging.** Log `lead_id`, sizes and status only. No filenames, no answers, no file contents in logs.
+12. **Ordering.** Write and fsync the files and `lead.json` first, then answer 200, then notify.
 
 ## Suggested deployment on netcup
 
 * A small Node (or PHP) service on `127.0.0.1:<port>` behind nginx.
 * Subdomain `leads.tno-ai.com` (Cloudflare DNS A record to the server, proxy on is fine; Cloudflare's own body limit is 100 MB), TLS via the existing certificate setup.
 * Cloudflare rule: allow only `POST /leads` on that host, block other paths.
+* A dedicated volume for `/srv/goldi-leads` (separate filesystem from the order records), with the 5 GB quota from item 6 enforced by the service and checked against that volume.
+* The retention timer from item 10 installed with the service, plus the 80%/95% usage alerts, so a stalled disk or a dead timer is noticed from outside the server.
 * The `UPLOAD_ENDPOINT` value becomes `https://leads.tno-ai.com/leads`.
 
 ## Alternative without server work
@@ -57,3 +61,4 @@ Anything that is not 2xx, or a JSON body with `ok: false`, makes the page show t
 Basin (`usebasin.com`) free plan: 1 form, 50 submissions a month, 100 MB of file storage, files up to 100 MB, 30-day retention, posts to `https://usebasin.com/f/<form-id>`. It needs no code, but files then sit with a third party, expire after 30 days, and the provider must be named in the privacy policy. If Or picks this, the page needs one extra line (`xhr.setRequestHeader("Accept", "application/json")`) and `UPLOAD_ENDPOINT` set to the Basin URL; the free plan's 50 submissions a month is the real ceiling.
 
 Paid-only elsewhere: Formspree, Formcarry and Web3Forms all put file uploads behind a paid plan (checked 2027-01-01).
+
