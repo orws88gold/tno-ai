@@ -1035,7 +1035,7 @@ html,body{overflow-x:hidden}
   var msg = document.getElementById("formMsg");
   /* Multi-file upload. Set UPLOAD_ENDPOINT to the leads endpoint (contract: Goldi/UPLOAD-ENDPOINT.md).
      While it is empty the form keeps its WhatsApp flow and the file field stays hidden. */
-  var UPLOAD_ENDPOINT = "";
+  var UPLOAD_ENDPOINT = "https://demo.159-195-111-87.sslip.io/leads";
   var WA_PHONE = "972545696422";
   var MAX_FILES = 5, MAX_FILE_BYTES = 10 * 1024 * 1024, MAX_TOTAL_BYTES = 25 * 1024 * 1024;
   var ALLOWED_EXT = ["jpg", "jpeg", "png", "webp", "heic", "heif", "pdf", "doc", "docx", "xls", "xlsx", "csv", "txt"];
@@ -1179,8 +1179,60 @@ html,body{overflow-x:hidden}
     uploadBar.style.display = picked.length ? "block" : "none";
     uploadBar.firstChild.style.width = "0%";
 
+    var demoLoaded = false;
+    function loadDemoScript(cb){
+      if (demoLoaded) return cb();
+      var s = document.createElement("script");
+      s.src = "demo-call.js";
+      s.onload = function(){ demoLoaded = true; cb(); };
+      s.onerror = function(){ cb(true); };
+      document.head.appendChild(s);
+    }
+    /* A demo call is offered only when the endpoint's answer carries a one-time token:
+       billing off, no key, or a refusal all come back without one, so nothing is shown. */
+    function showDemo(data){
+      var box = document.createElement("div");
+      box.style.cssText = "margin:14px 0 0;padding:14px 16px;border:1px solid rgba(0,0,0,.12);border-radius:14px;background:#fff;text-align:center";
+      var p = document.createElement("p");
+      p.style.cssText = "margin:0 0 10px;font:600 16px/1.5 system-ui,sans-serif";
+      p.textContent = "רוצים לשמוע את הסוכנת עונה על העסק שלכם? שיחה של עד 3 דקות, ישירות בדפדפן.";
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = "לשיחה עם הדמו";
+      b.style.cssText = "border-radius:999px;padding:10px 26px;font:600 15px system-ui,sans-serif;cursor:pointer;border:0;background:#F5A524;color:#101418";
+      var st = document.createElement("p");
+      st.style.cssText = "margin:10px 0 0;font:13px/1.5 system-ui,sans-serif;color:#5a6470";
+      var live = false;
+      b.addEventListener("click", function(){
+        if (live){
+          if (window.GoldiDemoCall) window.GoldiDemoCall.stop();
+          live = false; b.disabled = true; b.textContent = "השיחה הסתיימה";
+          st.textContent = "לשיחה נוספת אפשר למלא את הטופס שוב.";
+          return;
+        }
+        b.disabled = true; b.textContent = "מתחבר...";
+        st.textContent = "צריך לאשר גישה למיקרופון בדפדפן.";
+        loadDemoScript(function(err){
+          if (err || !window.GoldiDemoCall){
+            b.disabled = false; b.textContent = "לשיחה עם הדמו";
+            st.textContent = "הדמו לא נטען. אפשר לרענן את העמוד ולנסות שוב.";
+            return;
+          }
+          window.GoldiDemoCall.start(data.demo_ws_url, data.demo_token, function(state){
+            if (state === "live"){ live = true; b.disabled = false; b.textContent = "לסיים את השיחה"; st.textContent = "השיחה פעילה, עד 3 דקות."; }
+            else if (state === "ended"){ live = false; b.disabled = true; b.textContent = "השיחה הסתיימה"; st.textContent = "לשיחה נוספת אפשר למלא את הטופס שוב."; }
+            else if (state === "error"){ live = false; b.disabled = true; b.textContent = "לשיחה עם הדמו"; st.textContent = "החיבור נכשל. אפשר לנסות שוב או לכתוב לנו בוואטסאפ."; }
+            else if (state === "mic-denied"){ live = false; b.disabled = true; b.textContent = "לשיחה עם הדמו"; st.textContent = "בלי גישה למיקרופון אי אפשר לדבר בדפדפן."; }
+          });
+        });
+      });
+      box.appendChild(p); box.appendChild(b); box.appendChild(st);
+      if (msg && msg.parentNode) msg.parentNode.insertBefore(box, msg.nextSibling);
+      else form.appendChild(box);
+    }
+
     var done = false;
-    function finish(ok, errText){
+    function finish(ok, errText, data){
       if (done) return;
       done = true;
       uploadBar.style.display = "none";
@@ -1192,6 +1244,7 @@ html,body{overflow-x:hidden}
         msg.style.color = "var(--green)";
         msg.textContent = "קיבלנו. מספר הפנייה: " + leadId + ". נחזור אליכם עם הדמו.";
         formFoot.textContent = "אפשר לסגור את החלון. אם לא שמעתם מאיתנו תוך יום עסקים, כתבו לנו בוואטסאפ.";
+        if (data && data.demo_available && data.demo_ws_url && data.demo_token) showDemo(data);
       } else {
         msg.style.color = "var(--red)";
         msg.textContent = errText || "השליחה לא עברה. אפשר לנסות שוב.";
@@ -1208,7 +1261,7 @@ html,body{overflow-x:hidden}
       var data = null;
       try { data = JSON.parse(xhr.responseText); } catch (e) {}
       var ok = xhr.status >= 200 && xhr.status < 300 && (!data || data.ok !== false);
-      finish(ok, data && data.error_he ? data.error_he : null);
+      finish(ok, data && data.error_he ? data.error_he : null, data);
     });
     xhr.addEventListener("error", function(){ finish(false); });
     xhr.addEventListener("timeout", function(){ finish(false, "השליחה ארכה יותר מדי. אפשר לנסות שוב או לשלוח בוואטסאפ."); });
