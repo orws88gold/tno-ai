@@ -64,3 +64,19 @@ Basin (`usebasin.com`) free plan: 1 form, 50 submissions a month, 100 MB of file
 
 Paid-only elsewhere: Formspree, Formcarry and Web3Forms all put file uploads behind a paid plan (checked 2027-01-01).
 
+
+## The browser demo (added 2.1)
+
+The success answer may also carry the browser demo call:
+
+| field | value |
+|---|---|
+| `demo_available` | `true` only when the endpoint minted a one-time token for this lead |
+| `demo_ws_url` | the `wss://` socket the page opens |
+| `demo_token` | one-time token, 10 minutes, deleted on first use |
+
+`Goldi/index.html` shows the demo button only when all three are present. The endpoint mints a token only when the demo is billable (its own provider keys in place); otherwise the answer is `{"ok": true, "demo_available": false}` with no token and the visitor sees only the "we received it" message. Nothing about keys, billing or capacity appears in the visitor's text.
+
+`Goldi/demo-call.js` (same folder) carries the audio: microphone -> mu-law 8 kHz -> the same Twilio Media Streams protocol the phone lines use -> playback. One call at a time, cut at 180 seconds. The page loads that file only when a visitor presses the button.
+
+The `507` answer stays the neutral sentence ("אין מקום כרגע, אפשר לשלוח בוואטסאפ"): it names no quota, disk or internal state, so a visitor never learns why the form refused.
