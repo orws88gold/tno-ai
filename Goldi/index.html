@@ -883,6 +883,12 @@ html,body{overflow-x:hidden}
           <input id="q5" type="text" placeholder="לדוגמה: וואטסאפ של החנות, מייל, או ישר למטבח" />
         </div>
 
+        <div class="q">
+          <label for="phone"><span class="qn">☎</span>טלפון לחזרה (חובה)</label>
+          <input id="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="050-1234567" required />
+          <p class="hint">לחזרה אליכם על הדמו. לא נשלח לכם דבר אחר בלי שתאשרו.</p>
+        </div>
+
         <div class="q" id="filesWrap" style="display:none">
           <label for="files"><span class="qn">+</span>רוצים לצרף תפריט? (לא חובה)</label>
           <input id="files" class="file-input" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt" />
@@ -895,7 +901,7 @@ html,body{overflow-x:hidden}
 
         <label class="consent">
           <input id="consent" type="checkbox" required />
-          <span>התשובות והקבצים שאצרף, כולל התפריט, נשלחים לאור גולדברג, בוואטסאפ או מהטופס, כדי להכין דמו מותאם לעסק שלי ולחזור אליי, ונשמרים לצורך זה בלבד עד 90 יום. ידוע לי שהדמו הוא הדגמה, בלי הזמנה אמיתית, ושהשיחה מוקלטת. פרטים ב<a href="/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a> וב<a href="/terms.html" target="_blank" rel="noopener">תקנון</a>.</span>
+          <span>התשובות, הקבצים שאצרף ומספר הטלפון שאשאיר נשלחים לאור גולדברג, בוואטסאפ או מהטופס, כדי להכין דמו מותאם לעסק שלי, לחזור אליי בוואטסאפ או בטלפון, כולל הודעת משוב קצרה בסוף שיחת הדמו, ונשמרים לצורך זה בלבד עד 90 יום. ידוע לי שהדמו הוא הדגמה, בלי הזמנה אמיתית, ושהשיחה מוקלטת. פרטים ב<a href="/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a> וב<a href="/terms.html" target="_blank" rel="noopener">תקנון</a>.</span>
         </label>
         <p style="font-weight:700;margin:10px 0 6px">הסכמות נוספות, לבחירתכם. אינן תנאי לקבלת הדמו:</p>
         <label class="consent"><input id="consentStorage" type="checkbox" /><span>שמירת פרטי העסק והתפריט שלי לצורך הדמו והמשך טיפול בפנייה.</span></label>
@@ -1140,6 +1146,18 @@ html,body{overflow-x:hidden}
       var hp = document.getElementById("hpField");
       if (hp && hp.value){ return; }
     }
+    var phoneEl = document.getElementById("phone");
+    var phoneRaw = phoneEl ? phoneEl.value.replace(/[^0-9+]/g, "") : "";
+    var phoneE164 = "";
+    if (/^\+972[2-9][0-9]{7,8}$/.test(phoneRaw)){ phoneE164 = phoneRaw; }
+    else if (/^972[2-9][0-9]{7,8}$/.test(phoneRaw)){ phoneE164 = "+" + phoneRaw; }
+    else if (/^0[2-9][0-9]{7,8}$/.test(phoneRaw)){ phoneE164 = "+972" + phoneRaw.slice(1); }
+    if (!phoneE164){
+      msg.textContent = "צריך מספר טלפון ישראלי תקין כדי שנוכל לחזור אליכם.";
+      msg.style.color = "var(--red)";
+      if (phoneEl){ phoneEl.focus(); }
+      return;
+    }
     var answers = fields.map(function(f){ return f.value.trim(); });
     var consentIds = ["consentStorage","consentImprove","consentWhatsApp","consentEmail","consentRemarketing","consentSharing"];
     var consentLabels = ["שמירת פרטי עסק ותפריט","שיפור שירות וניתוח","דיוור וואטסאפ","דיוור דוא\"ל","רימרקטינג ופרסום מותאם","שיתוף עם ספקים ושותפים כחוק"];
@@ -1164,6 +1182,8 @@ html,body{overflow-x:hidden}
     fd.append("q4_questions", answers[3]);
     fd.append("q5_destination", answers[4]);
     fd.append("consent", "yes");
+    fd.append("phone", phoneE164);
+    fd.append("consent_contact", "yes");
     fd.append("consent_at", new Date().toISOString());
     consentIds.forEach(function(id,i){ fd.append(id, consents[i] ? "yes" : "no"); });
     fd.append("consents_at", new Date().toISOString());

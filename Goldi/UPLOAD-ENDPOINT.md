@@ -22,6 +22,8 @@ Fields:
 | `consent_at` | ISO 8601 timestamp from the visitor's browser |
 | `page_url` | the page the form was submitted from |
 | `files` | repeated, one part per file, original filename in `filename=` |
+| `phone` | the visitor's phone: `050-1234567`, `+972501234567` or `972501234567`. The server normalises it to `+972...` and refuses anything else with `400` |
+| `consent_contact` | `yes` when the visitor agreed that we may contact them on WhatsApp or by phone about the demo, including one short feedback message after the demo call |
 
 The page's own limits: at most 5 files, 10 MB per file, 25 MB total, extensions `jpg jpeg png webp heic heif pdf doc docx xls xlsx csv txt`. The client enforces them first; the server must enforce them again.
 
@@ -80,3 +82,12 @@ The success answer may also carry the browser demo call:
 `Goldi/demo-call.js` (same folder) carries the audio: microphone -> mu-law 8 kHz -> the same Twilio Media Streams protocol the phone lines use -> playback. One call at a time, cut at 180 seconds. The page loads that file only when a visitor presses the button.
 
 The `507` answer stays the neutral sentence the endpoint actually sends ("אין מקום כרגע, נסו שוב מאוחר יותר"): it names no quota, disk or internal state, so a visitor never learns why the form refused.
+
+## Phone and the feedback message (added 2.1 20:29, Or's request)
+
+A lead without a way to reach it is useless, so `phone` and `consent_contact` are **required**: the endpoint refuses a submission that has neither, with a Hebrew sentence, and stores nothing. The number is normalised to `+972...` and stored in `lead.json` only; it is never part of a path, never logged, and never put in a URL.
+
+Two things follow from it, neither wired to a real lead yet:
+
+* **Or hears about every lead at once.** The endpoint writes one small file per lead into `<LEADS_DIR>/outbox/`; a separate root-owned sender (`goldi-demo-notify`) reads it and sends Or one plain-text WhatsApp message with the business name, the menu items parsed, the file count, the lead id, the status, the time and the phone. The endpoint itself never sends anything and never holds a WhatsApp token.
+* **The feedback message after a demo call.** When a browser demo call ends, the lead who left a number and consented may get one short WhatsApp message with a five-option poll (1 = גרוע, 2 = טעון שיפור, 3 = ככה ככה, 4 = טוב, 5 = מעולה!). It goes only to a lead who consented and only once per call. Off until Or chooses how it is sent (cold from the agent's account, a button the lead presses, or the official Business API).
