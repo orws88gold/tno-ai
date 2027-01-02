@@ -94,7 +94,7 @@ Two things follow from it, neither wired to a real lead yet:
 
 ## Phone verification before the demo (added 2.1 21:10, Or's request)
 
-The success answer no longer carries a demo token. It carries `verify_required: true` and a one-time `verify_token`. The visitor receives a six-digit code on WhatsApp, enters it on the page, and the page posts it to `/verify`:
+The success answer no longer carries a demo token. It carries `verify_required: true`, `code_sent` and a one-time `verify_token`. `code_sent` is `true` only when a code was actually queued for sending; while code delivery is off the page keeps the plain "we received it" confirmation and shows no code step, so a visitor is never asked for a code that will not arrive. The visitor receives a six-digit code on WhatsApp, enters it on the page, and the page posts it to `/verify`:
 
 `POST <endpoint>/verify`, `Content-Type: application/json`, body `{"verify_token": "<from the submit answer>", "code": "123456"}`.
 

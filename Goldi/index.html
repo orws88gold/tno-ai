@@ -1312,7 +1312,7 @@ html,body{overflow-x:hidden}
         msg.style.color = "var(--green)";
         msg.textContent = "קיבלנו. מספר הפנייה: " + leadId + ". נחזור אליכם עם הדמו.";
         formFoot.textContent = "אפשר לסגור את החלון. אם לא שמעתם מאיתנו תוך יום עסקים, כתבו לנו בוואטסאפ.";
-        if (data && data.verify_required && data.verify_token) showVerify(data);
+        if (data && data.code_sent && data.verify_token) showVerify(data);
         else if (data && data.demo_available && data.demo_ws_url && data.demo_token) showDemo(data);
       } else {
         msg.style.color = "var(--red)";
