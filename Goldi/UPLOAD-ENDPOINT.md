@@ -91,3 +91,16 @@ Two things follow from it, neither wired to a real lead yet:
 
 * **Or hears about every lead at once.** The endpoint writes one small file per lead into `<LEADS_DIR>/outbox/`; a separate root-owned sender (`goldi-demo-notify`) reads it and sends Or one plain-text WhatsApp message with the business name, the menu items parsed, the file count, the lead id, the status, the time and the phone. The endpoint itself never sends anything and never holds a WhatsApp token.
 * **The feedback message after a demo call.** When a browser demo call ends, the lead who left a number and consented may get one short WhatsApp message with a five-option poll (1 = גרוע, 2 = טעון שיפור, 3 = ככה ככה, 4 = טוב, 5 = מעולה!). It goes only to a lead who consented and only once per call. Off until Or chooses how it is sent (cold from the agent's account, a button the lead presses, or the official Business API).
+
+## Phone verification before the demo (added 2.1 21:10, Or's request)
+
+The success answer no longer carries a demo token. It carries `verify_required: true` and a one-time `verify_token`. The visitor receives a six-digit code on WhatsApp, enters it on the page, and the page posts it to `/verify`:
+
+`POST <endpoint>/verify`, `Content-Type: application/json`, body `{"verify_token": "<from the submit answer>", "code": "123456"}`.
+
+* Success: `{"ok": true, "verified": true, "demo_available": true, "demo_ws_url": "...", "demo_token": "..."}`.
+* Failure: `400` with `error_he` (wrong code, expired, already used, too many tries).
+
+The code is hashed with a per-lead salt, valid 10 minutes, three tries, single use. No demo token exists before verification. Code delivery is off by default on the server (`GOLDI_DEMO_OTP_MODE`), so nothing is sent to a visitor until the WhatsApp template route is approved; while it is off the page shows the verification step and the demo does not open.
+
+The data-use consents are now required, not optional: the combined consent, the contact consent, storage, quality/improvement and sharing with providers. The three marketing consents stay optional, as the privacy policy promises. The page marks the required ones `required`; the server refuses a submission that is missing any of them.
