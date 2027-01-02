@@ -1,5 +1,8 @@
 /* Goldi browser demo call: mic -> mu-law 8kHz -> WebSocket (Twilio Media Streams
-   protocol) -> playback. Usage: GoldiDemoCall.start(wsUrl, token, onState) */
+   protocol) -> playback. Usage: GoldiDemoCall.start(wsUrl, token, onState)
+   Every terminal state goes through one cleanup: the microphone track is stopped, the
+   socket closed and the AudioContext closed, so a server-side end, a timeout, an error
+   or a visitor's stop all release the mic. stop() exists before the socket opens. */
 (function () {
   function mulawEncode(sample) {
     var BIAS = 0x84, CLIP = 32635;
@@ -16,14 +19,37 @@
     var sample = ((mant << 3) + 0x84) << exp;
     return (sign ? 0x84 - sample : sample - 0x84) / 32768;
   }
+  var mic = null, ctx = null, ws = null, done = false;
+
+  function cleanup(state) {
+    if (done) return;
+    done = true;
+    try {
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ event: "stop", streamSid: "MZbrowser" }));
+    } catch (e) {}
+    try { if (ws) ws.close(); } catch (e) {}
+    try {
+      if (mic) mic.getTracks().forEach(function (t) { t.stop(); });  // release the microphone
+    } catch (e) {}
+    try { if (ctx && ctx.state !== "closed") ctx.close(); } catch (e) {}
+    mic = null; ws = null; ctx = null;
+    if (typeof cleanup.notify === "function") cleanup.notify(state || "ended");
+  }
+
   window.GoldiDemoCall = {
+    /* Safe to call at any moment, including before the socket opens or twice in a row. */
+    stop: function () { cleanup("ended"); },
     start: function (wsUrl, token, onState) {
       onState = onState || function () {};
+      cleanup.notify = onState;
+      done = false;
+      mic = null; ctx = null; ws = null;
       navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
       .then(function (stream) {
-        var ctx = new (window.AudioContext || window.webkitAudioContext)();
-        var ws = new WebSocket(wsUrl + "?token=" + encodeURIComponent(token));
+        mic = stream;
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
         var playAt = 0;
+        ws = new WebSocket(wsUrl + "?token=" + encodeURIComponent(token));
         ws.onopen = function () {
           ws.send(JSON.stringify({ event: "connected", protocol: "Call", version: "1.0.0" }));
           ws.send(JSON.stringify({ event: "start", sequenceNumber: "1",
@@ -38,7 +64,7 @@
           mute.gain.value = 0;
           src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
           proc.onaudioprocess = function (e) {
-            if (ws.readyState !== 1) return;
+            if (!ws || ws.readyState !== 1) return;
             var input = e.inputBuffer.getChannelData(0);
             var ratio = ctx.sampleRate / 8000, out = [];
             for (var i = 0; i < input.length; i += ratio) {
@@ -49,15 +75,10 @@
             ws.send(JSON.stringify({ event: "media", streamSid: "MZbrowser",
               media: { payload: btoa(bin) } }));
           };
-          window.GoldiDemoCall.stop = function () {
-            try { ws.send(JSON.stringify({ event: "stop", streamSid: "MZbrowser" })); } catch (e) {}
-            stream.getTracks().forEach(function (t) { t.stop(); });
-            ws.close(); ctx.close(); onState("ended");
-          };
         };
         ws.onmessage = function (ev) {
           var m = JSON.parse(ev.data);
-          if (m.event !== "media") return;
+          if (m.event !== "media" || !ctx) return;
           var bin = atob(m.media.payload), buf = ctx.createBuffer(1, bin.length, 8000);
           var ch = buf.getChannelData(0);
           for (var i = 0; i < bin.length; i++) ch[i] = mulawDecode(bin.charCodeAt(i));
@@ -65,10 +86,10 @@
           playAt = Math.max(playAt, ctx.currentTime + 0.05);
           node.start(playAt); playAt += buf.duration;
         };
-        ws.onclose = function () { onState("ended"); };
-        ws.onerror = function () { onState("error"); };
-      }).catch(function () { onState("mic-denied"); });
-    },
-    stop: function () {}
+        // the server ended the call (the 180 s cut closes the socket): release the mic too
+        ws.onclose = function () { cleanup("ended"); };
+        ws.onerror = function () { cleanup("error"); };
+      }).catch(function () { cleanup("mic-denied"); });
+    }
   };
 })();
